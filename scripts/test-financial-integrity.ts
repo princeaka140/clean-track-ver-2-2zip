@@ -4,7 +4,7 @@
  * Tests receipt uniqueness, payment concurrency safety, pickup concurrency
  * safety, idempotency race protection, and overall financial accuracy.
  *
- * Run: pnpm --filter scripts tsx test-financial-integrity.ts
+ * Run: npx tsx scripts/test-financial-integrity.ts
  * Requires: API server running on http://localhost:3001
  *           and a valid owner JWT in OWNER_TOKEN env var
  *           (or will attempt owner-login with OWNER_EMAIL / OWNER_PASSWORD)

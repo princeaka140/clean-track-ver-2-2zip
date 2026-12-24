@@ -62,14 +62,14 @@ curl -X POST https://your-app.replit.app/api/recovery/payments/{id}/restore \
 
 ### Create a backup now
 ```bash
-pnpm db:backup
+npm run db:backup
 # Output: ./backups/cleantrack_YYYYMMDD_HHMMSS.sql.gz
 # Also creates a .manifest.json with SHA256 checksum
 ```
 
 ### Verify a backup
 ```bash
-pnpm db:verify-backup ./backups/cleantrack_YYYYMMDD_HHMMSS.sql.gz
+npm run db:verify-backup -- ./backups/cleantrack_YYYYMMDD_HHMMSS.sql.gz
 # Runs 6 checks: exists, non-empty, gzip integrity, SHA256, SQL content, table count
 ```
 
@@ -107,14 +107,14 @@ Stop the Replit workflow before restoring.
 
 ### Step 4: Run the restore
 ```bash
-pnpm db:restore backups/cleantrack_YYYYMMDD_HHMMSS.sql.gz
+npm run db:restore -- backups/cleantrack_YYYYMMDD_HHMMSS.sql.gz
 # You will be prompted: "Continue? (yes/no)"
 # Type: yes
 ```
 
 ### Step 5: Re-sync the schema
 ```bash
-pnpm db:push
+npm run db:push
 ```
 
 ### Step 6: Restart the application
@@ -136,8 +136,8 @@ CleanTrack uses `drizzle-kit push` (no migration files). This means:
 - The only recovery for a bad migration is **a database restore** (Section 4)
 
 ### Prevention
-- Always take a backup **before** running `pnpm db:push`
-- Never run `pnpm db:push-force` on production without a verified backup
+- Always take a backup **before** running `npm run db:push`
+- Never run `npm run db:push-force` on production without a verified backup
 
 ### If a migration drops a column
 1. Run restore from last backup (Section 4) — data loss = changes since backup
@@ -221,7 +221,7 @@ CleanTrack uses `drizzle-kit push` (no migration files). This means:
 
 Run before any maintenance or deployment:
 
-- [ ] Backup created and verified in last 24 hours (`pnpm db:backup && pnpm db:verify-backup`)
+- [ ] Backup created and verified in last 24 hours (`npm run db:backup && npm run db:verify-backup`)
 - [ ] Backup file downloaded off-platform
 - [ ] Operations → Recovery → Readiness score ≥ 80
 - [ ] All critical checks green (DB, soft deletes, backup recency)
@@ -235,7 +235,7 @@ Run before any maintenance or deployment:
 | Layer | Method | RPO | RTO | Cost |
 |---|---|---|---|---|
 | Soft deletes (in-DB) | Automatic | 0 | Seconds | Free |
-| Manual pg_dump | `pnpm db:backup` | Since last run | 1–3 hrs | Free |
+| Manual pg_dump | `npm run db:backup` | Since last run | 1–3 hrs | Free |
 | Replit managed snapshots | Automatic (daily) | 24 hours | 2–6 hrs | Included |
 | Off-platform copy | Download backups/ | Since last download | 2–8 hrs | Free |
 | Point-in-time recovery | **Not available** | N/A | N/A | Upgrade needed |
@@ -248,7 +248,7 @@ Run before any maintenance or deployment:
 |---|---|---|
 | No point-in-time recovery | HIGH | Frequent manual backups + download off-platform |
 | `JWT_SECRET` in `.replit` file | HIGH | Move to Replit Secrets before publishing |
-| `drizzle-kit push` in production | HIGH | Always backup before `pnpm db:push` |
+| `drizzle-kit push` in production | HIGH | Always backup before `npm run db:push` |
 | Cascade delete on `laundries` table | CRITICAL | No application exposes this; guard at DB level |
 | No rate limiting | HIGH | Single bad actor can overload the API |
 | Audit log unbounded | MEDIUM | Will slow at 10M+ rows; add pruning if needed |
@@ -256,4 +256,4 @@ Run before any maintenance or deployment:
 
 ---
 
-*Run `pnpm db:backup` now if you haven't in the last 24 hours.*
+*Run `npm run db:backup` now if you haven't in the last 24 hours.*

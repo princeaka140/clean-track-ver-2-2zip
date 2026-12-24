@@ -5,7 +5,9 @@
     { "path": "./lib/api-spec" },
     { "path": "./lib/api-zod" },
     { "path": "./lib/api-client-react" },
-    { "path": "./artifacts/api-server" },
-    { "path": "./artifacts/clean-track" }
+    { "path": "./clean-track/business/api-server" },
+    { "path": "./clean-track/business" },
+    { "path": "./clean-track/admin/api-server" },
+    { "path": "./clean-track/admin" }
   ]
 }

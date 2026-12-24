@@ -47,10 +47,10 @@ function check(label, condition, detail = "") {
   }
 }
 
-const qs  = read("artifacts/clean-track/src/lib/queue-service.ts");
-const upl = read("artifacts/clean-track/src/hooks/use-pending-local.ts");
-const sfp = read("artifacts/clean-track/src/components/sync-failed-panel.tsx");
-const lay = read("artifacts/clean-track/src/components/layout.tsx");
+const qs  = read("clean-track/business/src/lib/queue-service.ts");
+const upl = read("clean-track/business/src/hooks/use-pending-local.ts");
+const sfp = read("clean-track/business/src/components/sync-failed-panel.tsx");
+const lay = read("clean-track/business/src/components/layout.tsx");
 
 console.log("\n── Retry constant checks ───────────────────────────────────────\n");
 

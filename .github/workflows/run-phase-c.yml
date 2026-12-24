@@ -34,7 +34,7 @@ jobs:
           s=s.replace('  } catch (err) {\n    if (err instanceof z.ZodError) return res.status(400).json({ error: err.errors });\n    res.status(500).json({ error: "Failed to update batch" });','  } catch (err) {\n    if (err instanceof z.ZodError) return res.status(400).json({ error: err.errors });\n    if (err instanceof Error && err.message === "BATCH_TERMINAL") return res.status(409).json({ error: "A completed batch cannot be reopened" });\n    res.status(500).json({ error: "Failed to update batch" });',1)
           p.write_text(s)
       - name: Install and build
-        run: corepack enable && pnpm install --frozen-lockfile && pnpm run build
+        run: npm ci && npm run build
       - name: Commit fix
         run: |
           git config user.name 'github-actions[bot]'

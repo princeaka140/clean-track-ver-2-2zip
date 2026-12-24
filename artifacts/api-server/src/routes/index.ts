@@ -21,7 +21,6 @@ import { telemetryRouter } from "./telemetry.js";
 import { recoveryRouter } from "./recovery.js";
 import { alertsRouter } from "./alerts.js";
 import { requireAuth, requireOwner } from "../middleware/auth.js";
-import { adminRouter } from "./admin/index.js";
 import { communicationRouter } from "./communication.js";
 import { webhooksRouter } from "./webhooks.js";
 import { subscriptionRouter } from "./subscription.js";
@@ -87,5 +86,3 @@ router.use("/campaigns", requireOwner, campaignsRouter);
 // Global search — workers see their branch; owners see all
 router.use("/search", requireAuth, searchRouter);
 
-// Platform admin routes (CleanTrack internal — not for laundry owners)
-router.use("/admin", adminRouter);

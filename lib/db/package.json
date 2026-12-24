@@ -15,13 +15,13 @@
     "migrate:check": "drizzle-kit check --config ./drizzle.config.ts"
   },
   "dependencies": {
-    "drizzle-orm": "catalog:",
+    "drizzle-orm": "^0.42.0",
     "drizzle-zod": "^0.8.3",
     "pg": "^8.20.0",
-    "zod": "catalog:"
+    "zod": "^3.24.4"
   },
   "devDependencies": {
-    "@types/node": "catalog:",
+    "@types/node": "^22.15.21",
     "@types/pg": "^8.20.0",
     "drizzle-kit": "^0.31.10"
   }

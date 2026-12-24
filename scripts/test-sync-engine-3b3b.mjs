@@ -309,7 +309,7 @@ async function fileContains(filePath, ...patterns) {
   return patterns.every(p => src.includes(p));
 }
 
-const ROOT = new URL("../artifacts/clean-track/src", import.meta.url).pathname;
+const ROOT = new URL("../clean-track/business/src", import.meta.url).pathname;
 
 // 9a. enqueuePayment atomicity
 try {

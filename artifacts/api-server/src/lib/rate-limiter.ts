@@ -128,25 +128,6 @@ export const ownerLimiter = rateLimit({
 });
 
 /**
- * Admin routes: platform admin command center.
- * 60 requests per minute per IP. Stricter since this is internal-only.
- */
-export const adminLimiter = rateLimit({
-  windowMs: 60 * 1000,
-  max: 60,
-  standardHeaders: RATE_LIMIT_HEADERS,
-  legacyHeaders: false,
-  message: {
-    error: "Admin rate limit exceeded.",
-    retryAfter: 60,
-  },
-  handler: (req, res, _next, options) => {
-    console.warn(`[rate-limit] Admin limit hit: ${req.ip} → ${req.path}`);
-    res.status(429).json(options.message);
-  },
-});
-
-/**
  * Recovery / backup endpoints: expensive server-side operations.
  * 5 requests per 10 minutes per IP.
  */

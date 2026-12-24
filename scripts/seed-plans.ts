@@ -1,7 +1,7 @@
 /**
  * Seed the plans table with the canonical CleanTrack plan definitions.
  *
- * Run with: pnpm tsx scripts/seed-plans.ts
+ * Run with: npx tsx scripts/seed-plans.ts
  *
  * This is idempotent — uses ON CONFLICT (tier) DO UPDATE, so safe to re-run
  * to apply updated values (prices, limits, features) without manual SQL.

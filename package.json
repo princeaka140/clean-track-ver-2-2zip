@@ -1,17 +1,24 @@
 {
   "name": "clean-track-workspace",
   "private": true,
-  "packageManager": "pnpm@10.26.1",
+  "workspaces": [
+    "clean-track/*",
+    "clean-track/*/api-server",
+    "lib/*"
+  ],
   "scripts": {
-    "dev": "bash start.sh",
-    "build": "pnpm --filter @workspace/api-server build && pnpm --filter @workspace/clean-track build",
-    "seed-demo": "npx tsx scripts/seed-demo.ts",
-    "seed-demo:reset": "npx tsx scripts/seed-demo.ts --reset",
-    "db:push": "pnpm --filter @workspace/db push",
-    "db:push-force": "pnpm --filter @workspace/db push-force",
-    "db:migrate:generate": "pnpm --filter @workspace/db generate",
-    "db:migrate": "pnpm --filter @workspace/db migrate",
-    "db:migrate:check": "pnpm --filter @workspace/db migrate:check",
+    "dev": "node scripts/dev.mjs",
+    "dev:admin": "node scripts/dev-admin.mjs",
+    "build": "npm run build:business && npm run build:admin",
+    "build:business": "npm run build --workspace=@workspace/api-server && npm run build --workspace=@workspace/clean-track",
+    "build:admin": "npm run build --workspace=@workspace/admin-api-server && npm run build --workspace=@workspace/admin",
+    "seed-demo": "tsx scripts/seed-demo.ts",
+    "seed-demo:reset": "tsx scripts/seed-demo.ts --reset",
+    "db:push": "npm run push --workspace=@workspace/db",
+    "db:push-force": "npm run push-force --workspace=@workspace/db",
+    "db:migrate:generate": "npm run generate --workspace=@workspace/db",
+    "db:migrate": "npm run migrate --workspace=@workspace/db",
+    "db:migrate:check": "npm run migrate:check --workspace=@workspace/db",
     "db:migrate:status": "node scripts/db-migrate-status.mjs",
     "db:migrate:baseline": "node scripts/db-baseline.mjs",
     "db:backup": "bash scripts/backup.sh ./backups",
@@ -20,15 +27,5 @@
   },
   "devDependencies": {
     "typescript": "^5.8.3"
-  },
-  "pnpm": {
-    "catalog": {
-      "drizzle-orm": "^0.42.0",
-      "zod": "^3.24.4",
-      "@types/node": "^22.15.21"
-    },
-    "onlyBuiltDependencies": [
-      "esbuild"
-    ]
   }
 }

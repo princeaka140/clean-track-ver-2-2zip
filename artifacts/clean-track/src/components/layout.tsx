@@ -118,7 +118,7 @@ function LayoutInner() {
       label: "Tools",
       items: [
         ...(workerPerms?.canViewOrders ? [{ to: "/receipts", label: "Receipts", icon: FileText }] : []),
-        ...(workerPerms?.canViewOrders || workerPerms?.canProcessOrders ? [{ to: "/batches", label: "Batches", icon: Package }] : []),
+        ...(workerPerms?.canViewOrders ? [{ to: "/batches", label: "Batches", icon: Package }] : []),
         ...(workerPerms?.canViewWhatsApp ? [{ to: "/customer-hub", label: "Inbox", icon: MessageSquare, badge: unreadConversations > 0 ? unreadConversations : undefined }] : []),
       ],
     },

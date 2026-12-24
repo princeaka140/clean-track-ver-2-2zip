@@ -103,7 +103,7 @@ const ENV_WARNINGS: EnvRequirement[] = [
   },
   {
     key: "LOCAL_UPLOAD_PATH",
-    description: "Absolute path for local image uploads. Defaults to <cwd>/storage/service-images. Ignored when Cloudinary is configured. NOT persistent on Railway — use Cloudinary in production.",
+    description: "Absolute path for local image uploads. Defaults to <cwd>/storage/service-images. Ignored when Cloudinary is configured.",
     required: false,
   },
 ];
@@ -157,7 +157,7 @@ export function validateEnvironment(): void {
       "",
       ...missing,
       "",
-      "Set these variables in Replit Secrets (or your deployment environment)",
+      "Set these variables in your local environment or deployment environment",
       "before starting the server. The server will NOT start without them.",
       "",
     ];

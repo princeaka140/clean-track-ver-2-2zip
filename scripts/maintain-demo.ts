@@ -87,7 +87,7 @@ async function main() {
     );
 
     if (laundryResult.rowCount === 0) {
-      throw new Error(`Demo laundry ${DEMO_EMAIL} does not exist. Run pnpm seed-demo first.`);
+      throw new Error(`Demo laundry ${DEMO_EMAIL} does not exist. Run npm run seed-demo first.`);
     }
 
     const laundryId = laundryResult.rows[0].id as number;
@@ -114,7 +114,7 @@ async function main() {
     );
 
     if (!branchesResult.rows.length || !customersResult.rows.length || !workersResult.rows.length) {
-      throw new Error("Demo workspace is missing branches, customers, or workers. Run pnpm seed-demo:reset once to repair the demo dataset.");
+      throw new Error("Demo workspace is missing branches, customers, or workers. Run npm run seed-demo:reset once to repair the demo dataset.");
     }
 
     // 2. Count today's demo orders. The script is idempotent: it only fills the gap.

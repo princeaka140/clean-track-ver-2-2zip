@@ -99,4 +99,4 @@ else
 fi
 
 echo "[restore] Restore complete."
-echo "[restore] Run 'pnpm db:migrate' to apply any pending schema migrations."
+echo "[restore] Run 'npm run db:migrate' to apply any pending schema migrations."

@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { useCachedQuery } from "@/hooks/use-cached-query";
@@ -186,6 +186,21 @@ export default function Orders() {
   const navigate = useNavigate();
   const { activeBranchId } = useBranch();
   const queryClient = useQueryClient();
+
+  useEffect(() => {
+    setStatusFilter(searchParams.get("status") || "all");
+    setPaymentFilter(searchParams.get("payment") || "all");
+    setShowCreate(searchParams.get("create") === "1");
+  }, [searchParams]);
+
+  const handleCreateOpenChange = (open: boolean) => {
+    setShowCreate(open);
+    if (!open && searchParams.has("create")) {
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.delete("create");
+      setSearchParams(nextParams, { replace: true });
+    }
+  };
 
   const { data: orders = [], isLoading, isViewingCache } = useCachedQuery({
     queryKey: ["orders", activeBranchId],
@@ -631,7 +646,7 @@ export default function Orders() {
 
       <CreateOrderDialog
         open={showCreate}
-        onOpenChange={setShowCreate}
+        onOpenChange={handleCreateOpenChange}
       />
     </div>
   );

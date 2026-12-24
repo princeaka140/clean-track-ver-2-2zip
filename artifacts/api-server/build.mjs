@@ -2,8 +2,7 @@
  * Production build script for the CleanTrack API server.
  *
  * Uses esbuild to compile TypeScript and bundle @workspace/* packages inline
- * while keeping all real npm packages external (Railway installs them via
- * `pnpm install --prod`).
+ * while keeping all npm packages external for Node.js to load at runtime.
  *
  * Output: dist/index.js  (ESM, Node 20 target)
  */
@@ -30,7 +29,7 @@ await build({
    * Why: @workspace/db exports raw TypeScript source files. Node.js cannot
    * execute .ts files at runtime, so it must be compiled inline. All other
    * packages ship pre-compiled JS and will be present in node_modules on
-   * the Railway deployment host after `pnpm install`.
+   * the runtime environment after dependencies are installed.
    */
   plugins: [
     {

@@ -11,9 +11,11 @@ Clean Track is a professional laundry operations management SaaS application wit
 - **Services catalog** with tiered pricing (standard/express/premium)
 
 ## Architecture
-- **Monorepo** managed with pnpm workspaces
-- `artifacts/api-server/` — Express + TypeScript REST API (port 3001)
-- `artifacts/clean-track/` — React + Vite frontend (port 5000)
+- **Monorepo** managed with npm workspaces
+- `clean-track/business/api-server/` — Express + TypeScript business REST API (port 3001)
+- `clean-track/business/` — React + Vite business frontend (port 5000)
+- `clean-track/admin/api-server/` — independent Google-authenticated Admin API (port 3002)
+- `clean-track/admin/` — independent Admin frontend (port 5001)
 - `lib/db/` — PostgreSQL + Drizzle ORM database package
 - `lib/api-spec/` — OpenAPI 3.1 specification
 
@@ -36,35 +38,37 @@ Clean Track is a professional laundry operations management SaaS application wit
 
 ## Running the Project
 ```bash
-pnpm install --frozen-lockfile  # first-time dependency setup
-pnpm dev                       # starts API server (port 3001) and frontend (port 5000)
+npm ci       # first-time dependency setup
+npm run dev  # starts API server (port 3001) and frontend (port 5000)
 ```
 
-On Replit, use the configured **Start application** workflow; it runs `pnpm dev` and exposes the frontend preview on port `5000`. The startup script applies development schema changes before starting either server.
+The development runner starts both business services through npm workspaces. Start the internal platform Admin Portal separately with `npm run dev:admin` (port 5001 frontend, port 3002 API). Neither runner changes the database schema automatically. Apply reviewed schema changes with `npm run db:migrate`, or use `npm run db:push` only for a development database.
 
 ## Database Workflow
 
 ### Development (fast schema sync)
 ```bash
-pnpm db:push     # sync schema directly to DB — use in development only
+npm run db:push  # sync schema directly to DB — use in development only
 ```
 
 ### Production (safe migration history)
 ```bash
-pnpm db:migrate:generate   # generate a new numbered SQL migration from schema changes
-pnpm db:migrate            # apply all pending migrations (safe, with history)
-pnpm db:migrate:check      # verify schema matches current migrations
+npm run db:migrate:generate  # generate a new numbered SQL migration from schema changes
+npm run db:migrate           # apply all pending migrations (safe, with history)
+npm run db:migrate:check     # verify schema matches current migrations
 ```
 
 > **Important**: Use `db:migrate` in production, never `db:push`.
 > `db:push` can silently drop columns. Migrations create a permanent history
 > in the `__drizzle_migrations` table and are safe to replay.
 
+See [docs/ADMIN_SEPARATION.md](docs/ADMIN_SEPARATION.md) for Admin service separation, Google sign-in configuration, and provisioning.
+
 ## Backup & Recovery
 
 ### Create a backup
 ```bash
-pnpm db:backup                        # creates encrypted .sql.gz.enc in ./backups/
+npm run db:backup                    # creates encrypted .sql.gz.enc in ./backups/
 bash scripts/verify-backup.sh <file>  # verify integrity + decryption
 ```
 
@@ -91,7 +95,7 @@ R2_BUCKET_NAME=cleantrack-backups
 ```
 
 ## Required Environment Variables
-- `DATABASE_URL` — PostgreSQL connection string (set automatically by Replit)
+- `DATABASE_URL` — PostgreSQL connection string
 - `JWT_SECRET` — Token signing secret (min 32 chars)
 - `SESSION_SECRET` — Session integrity secret (min 32 chars)
 - `BACKUP_SECRET` — AES-256 backup encryption key + HMAC signing (min 32 chars)
@@ -102,43 +106,43 @@ See `.env.example` for the full list of required and optional variables.
 - Switched to external PostgreSQL via `EXTERNAL_DATABASE_URL` Replit Secret
 - `lib/db/src/index.ts` and `lib/db/drizzle.config.ts` now prefer `EXTERNAL_DATABASE_URL` over Replit's managed `DATABASE_URL`
 - Schema synced to external DB on startup; API healthz confirmed healthy (149ms)
-- Checked-in Drizzle migrations are available under `lib/db/drizzle/`; production startup uses `pnpm db:migrate`
+- Checked-in Drizzle migrations are available under `lib/db/drizzle/`; production startup uses `npm run db:migrate`
 
 ## Replit Setup (updated 2026-07-20, re-imported again)
-- Re-imported project again: node_modules dropped by import — ran `pnpm install` (679 packages) and restarted the workflow
+- Re-imported project again: node_modules dropped by import — ran `npm ci` and restarted the workflow
 - Secrets, DB, and workflow config already in place; no changes needed
 - Verified: API server on port 3001, frontend login page renders correctly on port 5000; schema sync passed cleanly (all tables up to date)
 
 ## Replit Setup (updated 2026-07-20, latest re-import)
-- Re-imported project again: node_modules dropped by import — ran `pnpm install` (679 packages) and restarted the workflow
+- Re-imported project again: node_modules dropped by import — ran `npm ci` and restarted the workflow
 - Secrets, DB, and workflow config already in place; no changes needed
 - Verified: API server on port 3001 (env validation passed), frontend login page renders correctly on port 5000; schema sync passed cleanly
 
 ## Replit Setup (updated 2026-07-17, re-imported)
-- Re-imported project again: node_modules dropped by import — ran `pnpm install` (679 packages) and restarted the workflow
+- Re-imported project again: node_modules dropped by import — ran `npm ci` and restarted the workflow
 - Secrets, DB, and workflow config already in place; no changes needed
 - Verified: API server on port 3001, frontend login page renders correctly on port 5000
 
 ## Replit Setup (updated 2026-07-15, re-verified)
-- Re-imported project again: node_modules was missing (dropped by import) — ran `pnpm install` (678 packages) and restarted the workflow
+- Re-imported project again: node_modules was missing (dropped by import) — ran `npm ci` and restarted the workflow
 - Secrets, DB, and workflow config were already in place from previous sessions, no changes needed
 - Verified: API `/api/healthz` returns healthy (DB latency 1ms), frontend login page renders correctly on port 5000
 
 ## Replit Setup (updated 2026-07-14)
-- Dependencies installed via `pnpm install` (661 packages)
+- Dependencies installed via `npm ci`
 - `JWT_SECRET` and `BACKUP_SECRET` stored as Replit shared env vars
 - `SESSION_SECRET` stored as a Replit Secret
 - `DATABASE_URL` provided automatically by Replit's managed PostgreSQL (helium)
-- Database schema applied via `pnpm db:push` (all tables created, no pending changes)
-- Both servers start cleanly with `pnpm dev` (frontend :5000, API :3001)
+- Database schema applied via `npm run db:push` (all tables created, no pending changes)
+- Both servers start cleanly with `npm run dev` (frontend :5000, API :3001)
 - `postgresql-16` module in `.replit` keeps pg tools (pg_dump etc.) available
 - Workflow `Start application` configured and running
 
 ### First-time setup on a fresh clone
-1. Run `pnpm install`
+1. Run `npm ci`
 2. Add `JWT_SECRET`, `BACKUP_SECRET`, and `SESSION_SECRET` as Replit Secrets (min 32 chars each — generate with `openssl rand -hex 48`)
-3. Run `pnpm dev` — schema is applied automatically before servers start
+3. Run `npm run db:migrate` to apply reviewed schema changes, then `npm run dev` to start both services
 
 ## User Preferences
 - Currency displayed in Nigerian Naira (NGN)
-- pnpm for package management
+- npm for package management

@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { ShieldAlert, X } from "lucide-react";
 
 const APP_TOKEN_KEY = "ct_token";
+const APP_USER_KEY = "ct_user";
 const IMPERSONATION_BACKUP_KEY = "ct_admin_impersonation_backup";
 
 function parseJwt(token: string): Record<string, any> | null {
@@ -34,23 +35,23 @@ export function useImpersonation() {
   };
 }
 
-export function startImpersonation(impersonationToken: string): void {
-  const current = localStorage.getItem(APP_TOKEN_KEY);
-  if (current) {
-    localStorage.setItem(IMPERSONATION_BACKUP_KEY, current);
-  }
-  localStorage.setItem(APP_TOKEN_KEY, impersonationToken);
-  window.location.href = "/dashboard";
-}
-
 export function exitImpersonation(): void {
   const backup = localStorage.getItem(IMPERSONATION_BACKUP_KEY);
   localStorage.removeItem(APP_TOKEN_KEY);
-  localStorage.removeItem(IMPERSONATION_BACKUP_KEY);
   if (backup) {
-    localStorage.setItem(APP_TOKEN_KEY, backup);
+    try {
+      const saved = JSON.parse(backup) as { token?: string; user?: string | null };
+      if (saved.token) localStorage.setItem(APP_TOKEN_KEY, saved.token);
+      if (saved.user) localStorage.setItem(APP_USER_KEY, saved.user);
+      else localStorage.removeItem(APP_USER_KEY);
+    } catch {
+      localStorage.removeItem(APP_USER_KEY);
+    } finally {
+      localStorage.removeItem(IMPERSONATION_BACKUP_KEY);
+    }
   }
-  window.location.href = "/admin";
+  const adminAppUrl = import.meta.env.VITE_ADMIN_APP_URL;
+  window.location.href = adminAppUrl ? `${adminAppUrl.replace(/\/$/, "")}/admin` : "/";
 }
 
 export function ImpersonationBanner() {

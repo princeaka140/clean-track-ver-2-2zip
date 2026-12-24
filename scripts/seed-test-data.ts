@@ -3,7 +3,7 @@
  * Generates realistic operational data including payments, pickups,
  * discount approvals (pending/approved/rejected), and audit log entries.
  *
- * Run: cd artifacts/api-server && npx tsx ../../scripts/seed-test-data.ts
+ * Run: cd clean-track/business/api-server && npx tsx ../../../scripts/seed-test-data.ts
  */
 
 import { db } from "@workspace/db";

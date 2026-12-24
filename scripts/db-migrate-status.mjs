@@ -24,7 +24,7 @@ if (!DATABASE_URL) {
 const journalPath = path.join(__dirname, "../lib/db/drizzle/meta/_journal.json");
 if (!fs.existsSync(journalPath)) {
   console.error("[migrate-status] ERROR: Migration journal not found at", journalPath);
-  console.error("  Run 'pnpm db:migrate:generate' to create the first migration.");
+  console.error("  Run 'npm run db:migrate:generate' to create the first migration.");
   process.exit(1);
 }
 
@@ -95,11 +95,11 @@ try {
 
   if (!tableExists) {
     console.log("\n  ⚠  __drizzle_migrations table does not exist.");
-    console.log("     Run 'pnpm db:migrate' to initialize migration tracking.\n");
+    console.log("     Run 'npm run db:migrate' to initialize migration tracking.\n");
   } else if (pendingCount === 0) {
     console.log("\n  ✓ All migrations are applied. Database is up to date.\n");
   } else {
-    console.log(`\n  ⚠  ${pendingCount} migration(s) pending. Run 'pnpm db:migrate' to apply.\n`);
+    console.log(`\n  ⚠  ${pendingCount} migration(s) pending. Run 'npm run db:migrate' to apply.\n`);
   }
 
   process.exit(pendingCount > 0 ? 1 : 0);

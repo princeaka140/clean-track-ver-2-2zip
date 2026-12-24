@@ -173,7 +173,7 @@ recoveryRouter.get("/readiness", requireOwner, async (req: AuthRequest, res) => 
           if (appliedCount > 0) {
             return `${appliedCount} Drizzle migration(s) applied · ${snapshotsCnt} schema checkpoint(s)`;
           }
-          return `No migrations applied yet — run 'pnpm db:migrate' · ${snapshotsCnt} schema checkpoint(s)`;
+          return `No migrations applied yet — run 'npm run db:migrate' · ${snapshotsCnt} schema checkpoint(s)`;
         })(),
         critical: false,
       },
