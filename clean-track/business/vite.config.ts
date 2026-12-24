@@ -1,10 +1,23 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { existsSync } from "node:fs";
 import path from "path";
+import { fileURLToPath } from "node:url";
 import { VitePWA } from "vite-plugin-pwa";
 
+const directory = path.dirname(fileURLToPath(import.meta.url));
+const workspaceRoot = path.resolve(directory, "../..");
+const isWorkspace = existsSync(path.join(workspaceRoot, "package.json"))
+  && existsSync(path.join(workspaceRoot, "clean-track", "admin", "package.json"))
+  && existsSync(path.join(workspaceRoot, "clean-track", "business", "package.json"));
+const rootNodeModules = path.join(workspaceRoot, "node_modules");
+const cacheNodeModules = isWorkspace && existsSync(rootNodeModules)
+  ? rootNodeModules
+  : path.join(directory, "node_modules");
+
 export default defineConfig({
-  cacheDir: path.resolve(__dirname, "../../node_modules/.vite/business"),
+  cacheDir: path.join(cacheNodeModules, ".vite", "business"),
+  envDir: isWorkspace ? workspaceRoot : directory,
   plugins: [
     react(),
     VitePWA({
@@ -73,7 +86,7 @@ export default defineConfig({
   ],
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "./src"),
+      "@": path.resolve(directory, "./src"),
     },
   },
   build: {
