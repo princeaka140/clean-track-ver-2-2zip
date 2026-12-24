@@ -4,4 +4,7 @@
   "main": "src/worker.ts",
   "compatibility_date": "2026-12-24",
   "compatibility_flags": ["nodejs_compat"],
+  "alias": {
+    "iconv-lite": "./src/iconv-shim.ts"
+  }
 }
