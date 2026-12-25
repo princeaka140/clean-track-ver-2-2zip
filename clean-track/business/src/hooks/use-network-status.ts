@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { setIsOnline as updateSharedNetworkState } from "@/lib/network-state";
+import { apiUrl } from "@/lib/api";
 
 export interface NetworkStatus {
   isOnline: boolean;
@@ -8,7 +9,7 @@ export interface NetworkStatus {
 }
 
 const PROBE_INTERVAL_MS = 15_000;
-const PROBE_URL = "/api/healthz";
+const PROBE_URL = apiUrl("/healthz");
 
 /**
  * Tracks the real network status with two mechanisms:

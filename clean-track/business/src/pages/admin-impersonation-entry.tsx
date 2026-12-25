@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth, type AuthUser } from "@/context/auth-context";
+import { apiUrl } from "@/lib/api";
 
 const TOKEN_KEY = "ct_token";
 const USER_KEY = "ct_user";
@@ -31,7 +32,7 @@ export default function AdminImpersonationEntry() {
       return;
     }
 
-    fetch("/api/auth/me", {
+    fetch(apiUrl("/auth/me"), {
       headers: { Authorization: `Bearer ${token}` },
       cache: "no-store",
     })

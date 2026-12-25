@@ -2,8 +2,7 @@ import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { CheckCircle2, WashingMachine, Zap, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-
-const API_BASE = "/api";
+import { apiUrl } from "@/lib/api";
 
 interface PlanPrice {
   monthly: number;
@@ -34,7 +33,7 @@ function formatNGN(amount: number): string {
 // source of truth mirroring lib/pricing.ts's PLAN_PRICING. Never hardcode
 // plan names/prices/features here again; they will drift from the real plans.
 async function fetchPublicPricing(): Promise<PublicPricingResponse> {
-  const res = await fetch(`${API_BASE}/subscription/public-pricing`);
+  const res = await fetch(apiUrl("/subscription/public-pricing"));
   if (!res.ok) throw new Error("Failed to load pricing");
   return res.json();
 }

@@ -1,7 +1,11 @@
 import { APP_VERSION } from "./version";
 
-const BASE_URL = "/api";
+export const API_BASE_URL = (import.meta.env.VITE_API_URL || "/api").replace(/\/$/, "");
 const TOKEN_KEY = "ct_token";
+
+export function apiUrl(path: string): string {
+  return `${API_BASE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+}
 
 // ── Outdated-client detection ───────────────────────────────────────────────
 // The server sends X-Min-Client-Version on every response.  If the running
@@ -72,7 +76,7 @@ async function request<T>(method: string, path: string, body?: unknown, idempote
   if (idempotencyKey) headers["Idempotency-Key"] = idempotencyKey;
   headers["X-Client-Version"] = APP_VERSION;
 
-  const res = await fetch(`${BASE_URL}${path}`, {
+  const res = await fetch(apiUrl(path), {
     method,
     headers,
     body: body ? JSON.stringify(body) : undefined,
@@ -88,7 +92,7 @@ async function requestForm<T>(method: string, path: string, form: FormData): Pro
   if (token) headers["Authorization"] = `Bearer ${token}`;
   headers["X-Client-Version"] = APP_VERSION;
 
-  const res = await fetch(`${BASE_URL}${path}`, { method, headers, body: form });
+  const res = await fetch(apiUrl(path), { method, headers, body: form });
   return handleResponse<T>(res, path);
 }
 
@@ -219,7 +223,7 @@ list: (status?: "pending" | "approved" | "rejected") => {
       request<{ updated: number }>("POST", "/services/bulk/price", data),
     exportCsv: async () => {
       const token = localStorage.getItem(TOKEN_KEY);
-      const res = await fetch(`${BASE_URL}/services/export`, {
+      const res = await fetch(apiUrl("/services/export"), {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
       if (!res.ok) throw new HttpError(res.status, "Failed to export services");
@@ -511,7 +515,8 @@ list: (status?: "pending" | "approved" | "rejected") => {
     retryPayment: (invoiceId: number) =>
       request<{ authorizationUrl: string; reference: string; invoiceId: number }>("POST", "/subscription/retry-payment", { invoiceId }),
     getInvoices: () => request<Invoice[]>("GET", "/subscription/invoices"),
-    getInvoiceHtmlUrl: (id: number) => `/api/subscription/invoices/${id}/html`,
+    getInvoiceHtmlUrl: (id: number) =>
+      apiUrl(`/subscription/invoices/${id}/html`),
     getBillingStatus: () => request<BillingStatus>("GET", "/subscription/billing-status"),
   },
   marketing: {
