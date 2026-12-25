@@ -82,9 +82,14 @@ app.use(
   })
 );
 
-// ── Static service image storage (Phase 7.10) ─────────────────────────────
-// Serves locally-stored, resized/compressed service images and thumbnails.
-app.use(STORAGE_PUBLIC_PREFIX, express.static(getStorageRoot(), { maxAge: "7d", immutable: true }));
+// ── Static service image storage (Node-only) ───────────────────────────────
+// Cloudflare Workers have no persistent local filesystem.
+if (process.env.CLOUDFLARE_WORKER !== "true") {
+  app.use(
+    STORAGE_PUBLIC_PREFIX,
+    express.static(getStorageRoot(), { maxAge: "7d", immutable: true })
+  );
+}
 
 // ── Body parsing ──────────────────────────────────────────────────────────
 // Webhook route must receive the raw body buffer so we can compute the
@@ -138,7 +143,10 @@ app.use("/api", router);
 // In production the built static files live in clean-track/business/dist and
 // are served here so a single process (port 5000) handles both the API and the
 // React SPA — satisfying the Cloud Run health-check on GET /.
-if (process.env.NODE_ENV === "production") {
+if (
+  process.env.NODE_ENV === "production" &&
+  process.env.CLOUDFLARE_WORKER !== "true"
+) {
   const __filename = fileURLToPath(import.meta.url);
   const __dirname = dirname(__filename);
   // From clean-track/business/api-server/src/ → clean-track/business/dist
