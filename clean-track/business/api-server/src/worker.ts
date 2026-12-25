@@ -1,4 +1,6 @@
 import { httpServerHandler } from "cloudflare:node";
+import { pool } from "@workspace/db";
+import app from "./app";
 
 interface WorkerEnvironment {
   HYPERDRIVE?: {
@@ -7,26 +9,8 @@ interface WorkerEnvironment {
 }
 
 const PORT = 3000;
-let expressHandlerPromise:
-  | Promise<ReturnType<typeof httpServerHandler>>
-  | undefined;
-
-async function getExpressHandler(environment: WorkerEnvironment) {
-  if (!environment.HYPERDRIVE?.connectionString) {
-    throw new Error("HYPERDRIVE binding is required.");
-  }
-
-  process.env.DATABASE_URL = environment.HYPERDRIVE.connectionString;
-  delete process.env.EXTERNAL_DATABASE_URL;
-
-  expressHandlerPromise ??= (async () => {
-    const { default: app } = await import("./app");
-    const server = app.listen(PORT);
-    return httpServerHandler(server);
-  })();
-
-  return expressHandlerPromise;
-}
+const server = app.listen(PORT);
+const expressHandler = httpServerHandler(server);
 
 export default {
   async fetch(
@@ -34,7 +18,14 @@ export default {
     env: WorkerEnvironment,
     ctx: ExecutionContext
   ): Promise<Response> {
-    const handler = await getExpressHandler(env);
-    return handler.fetch(request, env, ctx);
+    if (!env.HYPERDRIVE?.connectionString) {
+      throw new Error("HYPERDRIVE binding is required.");
+    }
+
+    process.env.DATABASE_URL = env.HYPERDRIVE.connectionString;
+    delete process.env.EXTERNAL_DATABASE_URL;
+    pool.options.connectionString = env.HYPERDRIVE.connectionString;
+
+    return expressHandler.fetch(request, env, ctx);
   },
 };
