@@ -110,7 +110,7 @@ export default defineConfig({
     allowedHosts: true,
     proxy: {
       "/api": {
-        target: "http://localhost:3001",
+        target: "https://clean-track-backend.akansoprince.workers.dev/",
         changeOrigin: true,
       },
     },
