@@ -21,8 +21,8 @@ async function getExpressHandler(environment: WorkerEnvironment) {
 
   expressHandlerPromise ??= (async () => {
     const { default: app } = await import("./app");
-    app.listen(PORT);
-    return httpServerHandler({ port: PORT });
+    const server = app.listen(PORT);
+    return httpServerHandler(server);
   })();
 
   return expressHandlerPromise;
